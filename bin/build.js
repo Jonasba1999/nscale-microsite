@@ -7,7 +7,7 @@ const BUILD_DIRECTORY = 'dist';
 const PRODUCTION = process.env.NODE_ENV === 'production';
 
 // Config entrypoint files
-const ENTRY_POINTS = ['src/index.ts'];
+const ENTRY_POINTS = ['src/js/index.ts', 'src/css/index.css'];
 
 // Config dev serving
 const LIVE_RELOAD = !PRODUCTION;
@@ -18,6 +18,7 @@ const SERVE_ORIGIN = `http://localhost:${SERVE_PORT}`;
 const context = await esbuild.context({
   bundle: true,
   entryPoints: ENTRY_POINTS,
+  entryNames: '[name]',
   outdir: BUILD_DIRECTORY,
   minify: PRODUCTION,
   sourcemap: !PRODUCTION,
@@ -80,10 +81,7 @@ function logServedFiles() {
         ? `<link href="${location}" rel="stylesheet" type="text/css"/>`
         : `<script defer src="${location}"></script>`;
 
-      return {
-        'File Location': location,
-        'Import Suggestion': tag,
-      };
+      return { 'Import Suggestion': tag };
     })
     .filter(Boolean);
 
