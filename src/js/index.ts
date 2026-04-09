@@ -1,4 +1,4 @@
 window.Webflow ||= [];
 window.Webflow.push(() => {
-  console.log('Cloudflare pages loaded ✅');
+  console.log('Cloudflare pages loaded ✅ from localhost');
 });
