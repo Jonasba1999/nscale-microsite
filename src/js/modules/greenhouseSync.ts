@@ -76,11 +76,12 @@ async function webflowPostLive<T>(path: string, fieldData: object, token: string
   return response.json();
 }
 
-async function webflowPatchLive<T>(path: string, fieldData: object, token: string): Promise<T> {
+async function webflowPatchLive<T>(path: string, id: string, fieldData: object, token: string): Promise<T> {
   const now = new Date().toISOString();
   const body = {
     items: [
       {
+        id,
         lastPublished: now,
         lastUpdated: now,
         createdOn: now,
@@ -186,6 +187,7 @@ async function syncDepartments(
     if (existing) {
       await webflowPatchLive(
         `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
+        existing.id,
         fieldData,
         token
       );
@@ -232,6 +234,7 @@ async function syncJobs(
       if (existing) {
         await webflowPatchLive(
           `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
+          existing.id,
           fieldData,
           token
         );
