@@ -10,6 +10,7 @@ interface GreenhouseJob {
   title: string;
   absolute_url: string;
   location: { name: string };
+  first_published: string;
 }
 
 interface GreenhouseDepartment {
@@ -253,6 +254,7 @@ async function syncJobs(
         location: job.location.name,
         url: job.absolute_url,
         department: departmentMap[dept.id],
+        date: job.first_published,
       };
 
       if (existing) {
