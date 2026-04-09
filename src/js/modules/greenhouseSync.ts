@@ -76,7 +76,12 @@ async function webflowPostLive<T>(path: string, fieldData: object, token: string
   return response.json();
 }
 
-async function webflowPatchLive<T>(path: string, id: string, fieldData: object, token: string): Promise<T> {
+async function webflowPatchLive<T>(
+  path: string,
+  id: string,
+  fieldData: object,
+  token: string
+): Promise<T> {
   const now = new Date().toISOString();
   const body = {
     items: [
@@ -178,17 +183,14 @@ async function syncDepartments(
   for (const dept of greenhouseDepartments) {
     const existing = webflowDepartments.find((w) => w.fieldData.greenhouseid === dept.id);
 
-    const fieldData = {
-      name: dept.name,
-      slug: `dept-${dept.id}`,
-      greenhouseid: dept.id,
-    };
+    const createFieldData = { name: dept.name, slug: `dept-${dept.id}`, greenhouseid: dept.id };
+    const updateFieldData = { name: dept.name, greenhouseid: dept.id };
 
     if (existing) {
       await webflowPatchLive(
         `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
         existing.id,
-        fieldData,
+        updateFieldData,
         token
       );
       departmentMap[dept.id] = existing.id;
@@ -196,7 +198,7 @@ async function syncDepartments(
     } else {
       const result = await webflowPostLive<{ items: WebflowItem[] }>(
         `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
-        fieldData,
+        createFieldData,
         token
       );
       const createdId = result.items[0].id;
@@ -222,9 +224,16 @@ async function syncJobs(
     for (const job of dept.jobs) {
       const existing = webflowCareers.find((w) => w.fieldData.greenhouseid === job.id);
 
-      const fieldData = {
+      const createFieldData = {
         name: job.title,
         slug: `job-${job.id}`,
+        greenhouseid: job.id,
+        location: job.location.name,
+        url: job.absolute_url,
+        department: departmentMap[dept.id],
+      };
+      const updateFieldData = {
+        name: job.title,
         greenhouseid: job.id,
         location: job.location.name,
         url: job.absolute_url,
@@ -235,14 +244,14 @@ async function syncJobs(
         await webflowPatchLive(
           `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
           existing.id,
-          fieldData,
+          updateFieldData,
           token
         );
         console.log(`  ✏️  Updated job: ${job.title}`);
       } else {
         await webflowPostLive(
           `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
-          fieldData,
+          createFieldData,
           token
         );
         console.log(`  ➕ Created job: ${job.title}`);
@@ -266,10 +275,7 @@ async function cleanup(
 
   for (const item of webflowCareers) {
     if (!greenhouseJobIds.has(item.fieldData.greenhouseid)) {
-      await webflowDelete(
-        `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/${item.id}`,
-        token
-      );
+      await webflowDelete(`/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/${item.id}`, token);
       console.log(`  🗑️  Deleted job: ${item.fieldData.name}`);
     }
   }
