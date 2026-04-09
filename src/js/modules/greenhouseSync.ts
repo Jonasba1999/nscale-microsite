@@ -28,6 +28,14 @@ interface WebflowItem {
   };
 }
 
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function chunk<T>(arr: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
+  return chunks;
+}
+
 // ─── Webflow Fetch Helpers ────────────────────────────────────────────────────
 
 function makeWebflowHeaders(token: string) {
@@ -49,20 +57,22 @@ async function webflowGet<T>(path: string, token: string): Promise<T> {
   return response.json();
 }
 
-async function webflowPostLive<T>(path: string, fieldData: object, token: string): Promise<T> {
+async function webflowBulkPost<T>(
+  path: string,
+  items: { fieldData: object }[],
+  token: string
+): Promise<T> {
   const now = new Date().toISOString();
   const body = {
-    items: [
-      {
-        id: '',
-        lastPublished: now,
-        lastUpdated: now,
-        createdOn: now,
-        isArchived: false,
-        isDraft: false,
-        fieldData,
-      },
-    ],
+    items: items.map((item) => ({
+      id: '',
+      lastPublished: now,
+      lastUpdated: now,
+      createdOn: now,
+      isArchived: false,
+      isDraft: false,
+      fieldData: item.fieldData,
+    })),
   };
   const response = await fetch(`${WEBFLOW_BASE_URL}${path}`, {
     method: 'POST',
@@ -76,25 +86,22 @@ async function webflowPostLive<T>(path: string, fieldData: object, token: string
   return response.json();
 }
 
-async function webflowPatchLive<T>(
+async function webflowBulkPatch<T>(
   path: string,
-  id: string,
-  fieldData: object,
+  items: { id: string; fieldData: object }[],
   token: string
 ): Promise<T> {
   const now = new Date().toISOString();
   const body = {
-    items: [
-      {
-        id,
-        lastPublished: now,
-        lastUpdated: now,
-        createdOn: now,
-        isArchived: false,
-        isDraft: false,
-        fieldData,
-      },
-    ],
+    items: items.map((item) => ({
+      id: item.id,
+      lastPublished: now,
+      lastUpdated: now,
+      createdOn: now,
+      isArchived: false,
+      isDraft: false,
+      fieldData: item.fieldData,
+    })),
   };
   const response = await fetch(`${WEBFLOW_BASE_URL}${path}`, {
     method: 'PATCH',
@@ -179,32 +186,46 @@ async function syncDepartments(
   console.log('\n🏢 Syncing departments...');
 
   const departmentMap: Record<number, string> = {};
+  const toCreate: { dept: GreenhouseDepartment; fieldData: object }[] = [];
+  const toUpdate: { dept: GreenhouseDepartment; id: string; fieldData: object }[] = [];
 
   for (const dept of greenhouseDepartments) {
     const existing = webflowDepartments.find((w) => w.fieldData.greenhouseid === dept.id);
 
-    const createFieldData = { name: dept.name, slug: `dept-${dept.id}`, greenhouseid: dept.id };
-    const updateFieldData = { name: dept.name, greenhouseid: dept.id };
-
     if (existing) {
-      await webflowPatchLive(
-        `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
-        existing.id,
-        updateFieldData,
-        token
-      );
       departmentMap[dept.id] = existing.id;
-      console.log(`  ✏️  Updated department: ${dept.name}`);
+      toUpdate.push({
+        dept,
+        id: existing.id,
+        fieldData: { name: dept.name, greenhouseid: dept.id },
+      });
     } else {
-      const result = await webflowPostLive<{ items: WebflowItem[] }>(
-        `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
-        createFieldData,
-        token
-      );
-      const createdId = result.items[0].id;
-      departmentMap[dept.id] = createdId;
-      console.log(`  ➕ Created department: ${dept.name}`);
+      toCreate.push({
+        dept,
+        fieldData: { name: dept.name, slug: `dept-${dept.id}`, greenhouseid: dept.id },
+      });
     }
+  }
+
+  if (toUpdate.length > 0) {
+    await webflowBulkPatch(
+      `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
+      toUpdate.map((i) => ({ id: i.id, fieldData: i.fieldData })),
+      token
+    );
+    toUpdate.forEach((i) => console.log(`  ✏️  Updated department: ${i.dept.name}`));
+  }
+
+  if (toCreate.length > 0) {
+    const result = await webflowBulkPost<{ items: WebflowItem[] }>(
+      `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
+      toCreate.map((i) => ({ fieldData: i.fieldData })),
+      token
+    );
+    result.items.forEach((item, idx) => {
+      departmentMap[toCreate[idx].dept.id] = item.id;
+      console.log(`  ➕ Created department: ${toCreate[idx].dept.name}`);
+    });
   }
 
   return departmentMap;
@@ -220,19 +241,13 @@ async function syncJobs(
 ): Promise<void> {
   console.log('\n💼 Syncing jobs...');
 
+  const toCreate: { job: GreenhouseJob; fieldData: object }[] = [];
+  const toUpdate: { job: GreenhouseJob; id: string; fieldData: object }[] = [];
+
   for (const dept of greenhouseDepartments) {
     for (const job of dept.jobs) {
       const existing = webflowCareers.find((w) => w.fieldData.greenhouseid === job.id);
-
-      const createFieldData = {
-        name: job.title,
-        slug: `job-${job.id}`,
-        greenhouseid: job.id,
-        location: job.location.name,
-        url: job.absolute_url,
-        department: departmentMap[dept.id],
-      };
-      const updateFieldData = {
+      const baseFieldData = {
         name: job.title,
         greenhouseid: job.id,
         location: job.location.name,
@@ -241,22 +256,36 @@ async function syncJobs(
       };
 
       if (existing) {
-        await webflowPatchLive(
-          `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
-          existing.id,
-          updateFieldData,
-          token
-        );
-        console.log(`  ✏️  Updated job: ${job.title}`);
+        toUpdate.push({ job, id: existing.id, fieldData: baseFieldData });
       } else {
-        await webflowPostLive(
-          `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
-          createFieldData,
-          token
-        );
-        console.log(`  ➕ Created job: ${job.title}`);
+        toCreate.push({
+          job,
+          fieldData: { ...baseFieldData, slug: `job-${job.id}` },
+        });
       }
     }
+  }
+
+  if (toUpdate.length > 0) {
+    for (const batch of chunk(toUpdate, 100)) {
+      await webflowBulkPatch(
+        `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
+        batch.map((i) => ({ id: i.id, fieldData: i.fieldData })),
+        token
+      );
+    }
+    toUpdate.forEach((i) => console.log(`  ✏️  Updated job: ${i.job.title}`));
+  }
+
+  if (toCreate.length > 0) {
+    for (const batch of chunk(toCreate, 100)) {
+      await webflowBulkPost(
+        `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
+        batch.map((i) => ({ fieldData: i.fieldData })),
+        token
+      );
+    }
+    toCreate.forEach((i) => console.log(`  ➕ Created job: ${i.job.title}`));
   }
 }
 
@@ -273,22 +302,26 @@ async function cleanup(
   const greenhouseJobIds = new Set(greenhouseDepartments.flatMap((d) => d.jobs.map((j) => j.id)));
   const greenhouseDeptIds = new Set(greenhouseDepartments.map((d) => d.id));
 
-  for (const item of webflowCareers) {
-    if (!greenhouseJobIds.has(item.fieldData.greenhouseid)) {
+  const jobsToDelete = webflowCareers.filter(
+    (item) => !greenhouseJobIds.has(item.fieldData.greenhouseid)
+  );
+  const deptsToDelete = webflowDepartments.filter(
+    (item) => !greenhouseDeptIds.has(item.fieldData.greenhouseid)
+  );
+
+  await Promise.all([
+    ...jobsToDelete.map(async (item) => {
       await webflowDelete(`/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/${item.id}`, token);
       console.log(`  🗑️  Deleted job: ${item.fieldData.name}`);
-    }
-  }
-
-  for (const item of webflowDepartments) {
-    if (!greenhouseDeptIds.has(item.fieldData.greenhouseid)) {
+    }),
+    ...deptsToDelete.map(async (item) => {
       await webflowDelete(
         `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/${item.id}`,
         token
       );
       console.log(`  🗑️  Deleted department: ${item.fieldData.name}`);
-    }
-  }
+    }),
+  ]);
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
