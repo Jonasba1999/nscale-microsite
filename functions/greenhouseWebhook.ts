@@ -5,6 +5,11 @@ interface Env {
 }
 
 export async function onRequestPost(context: { env: Env }) {
-  await syncGreenhouseToWebflow(context.env.WEBFLOW_API_TOKEN);
-  return new Response('ok', { status: 200 });
+  try {
+    await syncGreenhouseToWebflow(context.env.WEBFLOW_API_TOKEN);
+    return new Response('ok', { status: 200 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return new Response(message, { status: 500 });
+  }
 }
