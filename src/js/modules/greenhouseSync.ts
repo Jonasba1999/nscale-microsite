@@ -234,18 +234,22 @@ async function syncDepartments(
 
 // ─── Jobs Sync ────────────────────────────────────────────────────────────────
 
+// Returns a map of webflow department ID → webflow job IDs[]
 async function syncJobs(
   greenhouseDepartments: GreenhouseDepartment[],
   webflowCareers: WebflowItem[],
   departmentMap: Record<number, string>,
   token: string
-): Promise<void> {
+): Promise<Record<string, string[]>> {
   console.log('\n💼 Syncing jobs...');
 
-  const toCreate: { job: GreenhouseJob; fieldData: object }[] = [];
-  const toUpdate: { job: GreenhouseJob; id: string; fieldData: object }[] = [];
+  const toCreate: { job: GreenhouseJob; deptWebflowId: string; fieldData: object }[] = [];
+  const toUpdate: { job: GreenhouseJob; id: string; deptWebflowId: string; fieldData: object }[] =
+    [];
 
   for (const dept of greenhouseDepartments) {
+    const deptWebflowId = departmentMap[dept.id];
+
     for (const job of dept.jobs) {
       const existing = webflowCareers.find((w) => w.fieldData.greenhouseid === job.id);
       const baseFieldData = {
@@ -253,20 +257,23 @@ async function syncJobs(
         greenhouseid: job.id,
         location: job.location.name,
         url: job.absolute_url,
-        department: departmentMap[dept.id],
         date: job.first_published,
       };
 
       if (existing) {
-        toUpdate.push({ job, id: existing.id, fieldData: baseFieldData });
+        toUpdate.push({ job, id: existing.id, deptWebflowId, fieldData: baseFieldData });
       } else {
         toCreate.push({
           job,
+          deptWebflowId,
           fieldData: { ...baseFieldData, slug: `job-${job.id}` },
         });
       }
     }
   }
+
+  // Track which job IDs belong to which department
+  const deptPositionsMap: Record<string, string[]> = {};
 
   if (toUpdate.length > 0) {
     for (const batch of chunk(toUpdate, 100)) {
@@ -276,19 +283,56 @@ async function syncJobs(
         token
       );
     }
-    toUpdate.forEach((i) => console.log(`  ✏️  Updated job: ${i.job.title}`));
+    toUpdate.forEach((i) => {
+      if (!deptPositionsMap[i.deptWebflowId]) deptPositionsMap[i.deptWebflowId] = [];
+      deptPositionsMap[i.deptWebflowId].push(i.id);
+      console.log(`  ✏️  Updated job: ${i.job.title}`);
+    });
   }
 
   if (toCreate.length > 0) {
     for (const batch of chunk(toCreate, 100)) {
-      await webflowBulkPost(
+      const result = await webflowBulkPost<{ items: WebflowItem[] }>(
         `/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/live`,
         batch.map((i) => ({ fieldData: i.fieldData })),
         token
       );
+      result.items.forEach((item, idx) => {
+        const deptWebflowId = batch[idx].deptWebflowId;
+        if (!deptPositionsMap[deptWebflowId]) deptPositionsMap[deptWebflowId] = [];
+        deptPositionsMap[deptWebflowId].push(item.id);
+        console.log(`  ➕ Created job: ${batch[idx].job.title}`);
+      });
     }
-    toCreate.forEach((i) => console.log(`  ➕ Created job: ${i.job.title}`));
   }
+
+  return deptPositionsMap;
+}
+
+// ─── Sync Department Positions ────────────────────────────────────────────────
+
+async function syncDepartmentPositions(
+  deptPositionsMap: Record<string, string[]>,
+  token: string
+): Promise<void> {
+  console.log('\n🔗 Linking jobs to departments...');
+
+  const items = Object.entries(deptPositionsMap).map(([deptId, jobIds]) => ({
+    id: deptId,
+    fieldData: {
+      positions: jobIds,
+    },
+  }));
+
+  for (const batch of chunk(items, 100)) {
+    await webflowBulkPatch(
+      `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/live`,
+      batch,
+      token
+    );
+  }
+
+  console.log(`  ✅ Linked jobs to ${items.length} departments`);
 }
 
 // ─── Cleanup ──────────────────────────────────────────────────────────────────
@@ -341,8 +385,21 @@ export async function syncGreenhouseToWebflow(token: string): Promise<void> {
     `📦 Webflow currently has ${webflowDepartments.length} departments and ${webflowCareers.length} jobs`
   );
 
+  // 1. Sync departments first to get their Webflow IDs
   const departmentMap = await syncDepartments(greenhouseDepartments, webflowDepartments, token);
-  await syncJobs(greenhouseDepartments, webflowCareers, departmentMap, token);
+
+  // 2. Sync jobs and get back which jobs belong to which department
+  const deptPositionsMap = await syncJobs(
+    greenhouseDepartments,
+    webflowCareers,
+    departmentMap,
+    token
+  );
+
+  // 3. Update each department with its job IDs in the positions field
+  await syncDepartmentPositions(deptPositionsMap, token);
+
+  // 4. Cleanup deleted items
   await cleanup(greenhouseDepartments, webflowDepartments, webflowCareers, token);
 
   console.log('\n✅ Sync complete!');

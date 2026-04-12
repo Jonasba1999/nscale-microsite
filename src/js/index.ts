@@ -1,4 +1,18 @@
+import {
+  careerPositionFilters,
+  careerPositionCount,
+  selectFiltersOptions,
+} from './modules/careerFilters';
+
+declare global {
+  interface Window {
+    FinsweetAttributes: [string, (instances: any[]) => void][];
+  }
+}
+
 window.Webflow ||= [];
 window.Webflow.push(() => {
-  console.log('Cloudflare pages loaded ✅ from localhost');
+  careerPositionFilters();
+  careerPositionCount();
+  selectFiltersOptions();
 });
