@@ -355,19 +355,22 @@ async function cleanup(
     (item) => !greenhouseDeptIds.has(item.fieldData.greenhouseid)
   );
 
-  await Promise.all([
-    ...jobsToDelete.map(async (item) => {
-      await webflowDelete(`/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/${item.id}`, token);
-      console.log(`  🗑️  Deleted job: ${item.fieldData.name}`);
-    }),
-    ...deptsToDelete.map(async (item) => {
+  await Promise.all(
+    deptsToDelete.map(async (item) => {
       await webflowDelete(
         `/collections/${WEBFLOW_DEPARTMENTS_COLLECTION_ID}/items/${item.id}`,
         token
       );
       console.log(`  🗑️  Deleted department: ${item.fieldData.name}`);
-    }),
-  ]);
+    })
+  );
+
+  await Promise.all(
+    jobsToDelete.map(async (item) => {
+      await webflowDelete(`/collections/${WEBFLOW_CAREERS_COLLECTION_ID}/items/${item.id}`, token);
+      console.log(`  🗑️  Deleted job: ${item.fieldData.name}`);
+    })
+  );
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
