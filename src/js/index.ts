@@ -5,6 +5,15 @@ import {
 } from './modules/careerFilters';
 
 import { accordion } from './modules/accordion';
+import {
+  desktopMenu,
+  servicesHoverBg,
+  headerScrollBg,
+  mobileMenu,
+  dcMapHover,
+  bannerClose,
+} from './modules/nav';
+import { modelsSwiper } from './modules/modelsSwiper';
 
 declare global {
   interface Window {
@@ -18,4 +27,11 @@ window.Webflow.push(() => {
   careerPositionCount();
   selectFiltersOptions();
   accordion();
+  desktopMenu();
+  servicesHoverBg();
+  headerScrollBg();
+  mobileMenu();
+  dcMapHover();
+  bannerClose();
+  modelsSwiper();
 });
