@@ -5,3 +5,19 @@
 .hidden {
   display: none;
 }
+
+/* Accordion component (accordion.js) */
+.faq_item.is-open {
+  .faq_icon.is-plus {
+    display: none;
+  }
+
+  .faq_icon.is-minus {
+    display: flex;
+  }
+}
+
+/* Button Component */
+.button:hover .button_icon {
+  transform: translateX(0.25rem);
+}

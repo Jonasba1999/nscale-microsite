@@ -14,6 +14,8 @@ import {
   bannerClose,
 } from './modules/nav';
 import { modelsSwiper } from './modules/modelsSwiper';
+import { popup } from './modules/popup';
+import { vaultAppDownload } from './modules/vaultAppDownload';
 
 declare global {
   interface Window {
@@ -34,4 +36,6 @@ window.Webflow.push(() => {
   dcMapHover();
   bannerClose();
   modelsSwiper();
+  popup();
+  vaultAppDownload();
 });
