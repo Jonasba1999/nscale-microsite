@@ -2,6 +2,8 @@ import gsap from 'gsap';
 
 export function accordion(): void {
   const accordions = document.querySelectorAll<HTMLElement>('[data-accordion]');
+
+  console.log(accordions);
   if (!accordions.length) return;
 
   function open(item: Element, trigger: HTMLElement, expand: HTMLElement): void {

@@ -160,12 +160,12 @@ export function dcMapHover(): void {
 
     sines: { x: 68.1, y: 59, scale: 4, label: 'Sines', color: '#EC4899' },
     keflavik: { x: 61, y: 21.5, scale: 5, label: 'Keflavik', color: '#EC4899' },
+    stavanger: { x: 76.7, y: 27.7, scale: 4, label: 'Stavanger', color: '#EC4899' },
+    oslo: { x: 78.8, y: 29, scale: 4, label: 'Oslo', color: '#EC4899' },
+    borealis: { x: 62, y: 16.8, scale: 4, label: 'Blönduós', color: '#EC4899' },
+    slough: { x: 68.8, y: 42, scale: 4, label: 'Slough', color: '#EC4899' },
+    northCarolina: { x: 31.5, y: 63, scale: 3, label: 'North Carolina', color: '#EC4899' },
 
-    stavanger: { x: 75.7, y: 29, scale: 4, label: 'Stavanger', color: '#34D399' },
-    oslo: { x: 78, y: 30, scale: 4, label: 'Oslo', color: '#34D399' },
-    borealis: { x: 62, y: 17, scale: 4, label: 'Blönduós', color: '#34D399' },
-    slough: { x: 69, y: 42, scale: 4, label: 'Slough', color: '#34D399' },
-    northCarolina: { x: 32, y: 62, scale: 3, label: 'North Carolina', color: '#34D399' },
     westVirginia: { x: 30.5, y: 60.5, scale: 3, label: 'West Virginia', color: '#34D399' },
   };
 
