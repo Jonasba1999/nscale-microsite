@@ -21,3 +21,13 @@
 .button:hover .button_icon {
   transform: translateX(0.25rem);
 }
+
+.telco-reasons_swiper {
+  .swiper-wrapper {
+    align-items: stretch !important;
+  }
+
+  .swiper-slide {
+    height: auto !important;
+  }
+}

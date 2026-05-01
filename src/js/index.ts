@@ -16,6 +16,7 @@ import {
 import { modelsSwiper } from './modules/modelsSwiper';
 import { popup } from './modules/popup';
 import { vaultAppDownload } from './modules/vaultAppDownload';
+import { offeringSwiper } from './modules/offeringSwiper';
 
 declare global {
   interface Window {
@@ -38,4 +39,5 @@ window.Webflow.push(() => {
   modelsSwiper();
   popup();
   vaultAppDownload();
+  offeringSwiper();
 });
