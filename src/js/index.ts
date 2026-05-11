@@ -1,3 +1,7 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+import { headerSpacer } from './modules/headerSpacers';
 import {
   careerPositionFilters,
   careerPositionCount,
@@ -17,6 +21,10 @@ import { modelsSwiper } from './modules/modelsSwiper';
 import { popup } from './modules/popup';
 import { vaultAppDownload } from './modules/vaultAppDownload';
 import { offeringSwiper } from './modules/offeringSwiper';
+import { testimonialsSwiper } from './modules/testimonialsSwiper';
+import { featuredBlogsSwiper } from './modules/featuredBlogsSwiper';
+import { teamSwiper } from './modules/teamSwiper';
+import { useCaseTabs } from './modules/useCaseTabs';
 
 declare global {
   interface Window {
@@ -24,8 +32,11 @@ declare global {
   }
 }
 
+gsap.registerPlugin(ScrollTrigger);
+
 window.Webflow ||= [];
 window.Webflow.push(() => {
+  headerSpacer();
   careerPositionFilters();
   careerPositionCount();
   selectFiltersOptions();
@@ -40,4 +51,8 @@ window.Webflow.push(() => {
   popup();
   vaultAppDownload();
   offeringSwiper();
+  testimonialsSwiper();
+  featuredBlogsSwiper();
+  teamSwiper();
+  useCaseTabs();
 });

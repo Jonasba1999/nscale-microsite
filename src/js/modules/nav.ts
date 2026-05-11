@@ -1,4 +1,6 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { toggleScroll } from './utils';
 
 type LocationData = {
   x: number;
@@ -109,13 +111,13 @@ export function mobileMenu(): void {
   gsap.set(menu, { autoAlpha: 0, y: -24 });
 
   function openMenu(): void {
-    document.body.style.overflow = 'hidden';
-    gsap.to(menu!, { autoAlpha: 1, duration: 0.4, y: 0, ease: 'power3.out' });
+    toggleScroll(false);
+    gsap.to(menu!, { display: 'block', autoAlpha: 1, duration: 0.4, y: 0, ease: 'power3.out' });
   }
 
   function closeMenu(): void {
-    document.body.style.overflow = '';
-    gsap.to(menu!, { autoAlpha: 0, y: -24, duration: 0.2, ease: 'power3.out' });
+    toggleScroll(true);
+    gsap.to(menu!, { display: 'none', autoAlpha: 0, y: -24, duration: 0.2, ease: 'power3.out' });
   }
 
   function toggleMenu(): void {

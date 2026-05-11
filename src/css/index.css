@@ -1,3 +1,18 @@
+@import 'swiper/css';
+@import 'swiper/css/navigation';
+@import 'swiper/css/pagination';
+
+@import './modules/swiper.css';
+@import './modules/nav.css';
+
+.scroll-disabled {
+  overflow: hidden;
+}
+
+.section:first-child {
+  padding-top: var(--header-height);
+}
+
 .positions-list_department.is-open .positions-list_accordion_line.is-vertical {
   display: none;
 }
@@ -30,4 +45,28 @@
   .swiper-slide {
     height: auto !important;
   }
+}
+
+.testimonials_swiper {
+  .swiper-wrapper {
+    align-items: stretch;
+  }
+
+  .swiper-slide {
+    height: auto;
+  }
+}
+
+.swiper-nav_button.swiper-button-disabled {
+  opacity: 0.5;
+}
+
+/* section_use-case */
+.use-case_items:has(.use-case_item:hover) .use-case_item:not(:hover) {
+  opacity: 0.5;
+}
+
+.use-case_tabs_trigger.is-active .tab-trigger {
+  color: var(--content--inverse);
+  background-color: var(--background--inverse);
 }

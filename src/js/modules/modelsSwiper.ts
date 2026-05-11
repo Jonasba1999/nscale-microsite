@@ -1,4 +1,4 @@
-declare const Swiper: new (el: HTMLElement, options: object) => unknown;
+import Swiper from 'swiper';
 
 export function modelsSwiper(): void {
   const sections = document.querySelectorAll('[data-models-swiper]');

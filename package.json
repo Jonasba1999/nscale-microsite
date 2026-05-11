@@ -57,7 +57,8 @@
   "dependencies": {
     "@finsweet/ts-utils": "^0.40.0",
     "dotenv": "^17.4.1",
-    "gsap": "^3.15.0"
+    "gsap": "^3.15.0",
+    "swiper": "^12.1.4"
   },
   "engines": {
     "pnpm": ">=10"

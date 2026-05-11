@@ -1,15 +1,5 @@
 import gsap from 'gsap';
 
-function stopVideoInPopup(popup: HTMLElement): void {
-  const iframe = popup.querySelector<HTMLIFrameElement>('iframe');
-  if (!iframe) return;
-  const src = iframe.src;
-  iframe.src = '';
-  setTimeout(() => {
-    iframe.src = src;
-  }, 200);
-}
-
 export function popup(): void {
   const triggers = document.querySelectorAll<HTMLElement>('[data-popup-trigger]');
   if (!triggers.length) return;
@@ -24,7 +14,6 @@ export function popup(): void {
   }
 
   function closePopup(popup: HTMLElement): void {
-    stopVideoInPopup(popup);
     gsap.to(popup, {
       autoAlpha: 0,
       duration: 0.2,

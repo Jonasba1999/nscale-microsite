@@ -1,0 +1,64 @@
+/* Header nav v2 */
+.header_nav_item:hover {
+  .header_nav_chevron {
+    transform: rotate(180deg);
+  }
+
+  .header_nav_dropdown-bridge {
+    display: block;
+  }
+}
+
+/* @media screen and (max-width: 1034px) {
+  .header_nav_services {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+
+  .header_nav_services_all-col {
+    grid-column: span 4;
+    padding-right: 0;
+    border-right: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--dark--glass-glassborderprimary);
+    padding-bottom: 1.25rem;
+  }
+} */
+
+.mobile-menu {
+  background: linear-gradient(
+      0deg,
+      var(--glass-glassBackgroundPrimary, rgba(255, 255, 255, 0.1)),
+      var(--glass-glassBackgroundPrimary, rgba(255, 255, 255, 0.1))
+    ),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7));
+}
+
+.mobile-menu_cta-wrap {
+  background: linear-gradient(
+      0deg,
+      var(--glass-glassBackgroundPrimary, rgba(255, 255, 255, 0.1)),
+      var(--glass-glassBackgroundPrimary, rgba(255, 255, 255, 0.1))
+    ),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5));
+}
+
+.header_nav_hamburger_line {
+  transition-duration: 300ms;
+}
+
+.header_nav_hamburger.is-active .header_nav_hamburger_line {
+  &.is-top {
+    transform: translateY(0);
+    transform: rotate(45deg);
+  }
+
+  &.is-center {
+    opacity: 0;
+  }
+
+  &.is-bottom {
+    transform: translateY(0);
+    transform: rotate(-45deg);
+  }
+}
