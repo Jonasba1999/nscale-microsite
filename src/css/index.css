@@ -1,6 +1,7 @@
 @import 'swiper/css';
 @import 'swiper/css/navigation';
 @import 'swiper/css/pagination';
+@import 'swiper/css/grid';
 
 @import './modules/swiper.css';
 @import './modules/nav.css';
@@ -69,4 +70,65 @@
 .use-case_tabs_trigger.is-active .tab-trigger {
   color: var(--content--inverse);
   background-color: var(--background--inverse);
+}
+
+/* section_models-list */
+.model-card_item:hover {
+  .model-list_logo-wrap {
+    background-color: var(--background--glass-blue);
+  }
+}
+
+/* Default rounded-square bullets (all variants except 'icon') */
+.body-content_rich-text:not([data-wf--body-content_rich-text--variant='icon']) ul li {
+  position: relative;
+}
+
+.body-content_rich-text:not([data-wf--body-content_rich-text--variant='icon']) ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.375rem;
+  height: 0.375rem;
+  background-color: var(--content--secondary);
+  border-radius: 1px;
+}
+
+/* Icon variant — SVG bullets */
+.body-content_rich-text[data-wf--body-content_rich-text--variant='icon'] ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0em;
+  width: 1.25em;
+  height: 1.25em;
+  background-image: url('https://cdn.prod.website-files.com/69e759200831878be71184d8/69eb667ca5b81543b72ca709_content_check-frame.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+/* Bullets inside .features-accordion_content */
+.features-accordion_content ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.25rem;
+  height: 0.25rem;
+  background-color: var(--content--secondary);
+  border-radius: 1px;
+}
+
+/* section_features-accordion */
+.features-accordion_item.is-open .features-accordion_border-active {
+  transform: translateX(0);
+}
+
+/* solution-card */
+.solution-card:hover .solution-card_image {
+  transform: scale(1.1);
 }

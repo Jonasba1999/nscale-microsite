@@ -8,13 +8,13 @@ export function accordion(): void {
   function open(item: Element, trigger: HTMLElement, expand: HTMLElement): void {
     item.classList.add('is-open');
     trigger.setAttribute('aria-expanded', 'true');
-    gsap.to(expand, { height: 'auto', duration: 0.3, ease: 'power3.inOut' });
+    gsap.to(expand, { height: 'auto', duration: 0.4, ease: 'power3.inOut' });
   }
 
   function close(item: Element, trigger: HTMLElement, expand: HTMLElement): void {
     item.classList.remove('is-open');
     trigger.setAttribute('aria-expanded', 'false');
-    gsap.to(expand, { height: 0, duration: 0.3, ease: 'power3.inOut' });
+    gsap.to(expand, { height: 0, duration: 0.4, ease: 'power3.inOut' });
   }
 
   function closeOtherItems(activeItem: Element, accordion: Element): void {

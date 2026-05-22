@@ -1,4 +1,5 @@
 import Swiper from 'swiper';
+import { Grid, Navigation } from 'swiper/modules';
 
 export function modelsSwiper(): void {
   const sections = document.querySelectorAll('[data-models-swiper]');
@@ -9,6 +10,7 @@ export function modelsSwiper(): void {
     if (!swiperTarget) return;
 
     const swiper = new Swiper(swiperTarget, {
+      modules: [Grid, Navigation],
       slidesPerView: 1.6,
       spaceBetween: 16,
       grid: {

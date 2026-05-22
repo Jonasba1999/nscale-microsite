@@ -25,6 +25,8 @@ import { testimonialsSwiper } from './modules/testimonialsSwiper';
 import { featuredBlogsSwiper } from './modules/featuredBlogsSwiper';
 import { teamSwiper } from './modules/teamSwiper';
 import { useCaseTabs } from './modules/useCaseTabs';
+import { copyPageUrl } from './modules/copyPageUrl';
+import { videoCardsExpand, videoCardsPlay } from './modules/videoCards';
 
 declare global {
   interface Window {
@@ -55,4 +57,7 @@ window.Webflow.push(() => {
   featuredBlogsSwiper();
   teamSwiper();
   useCaseTabs();
+  copyPageUrl();
+  videoCardsExpand();
+  videoCardsPlay();
 });
