@@ -1,0 +1,9 @@
+/* component: plus-toggle*/
+[data-accordion-item].is-open {
+  .faq-item_icon.is-plus {
+    display: none;
+  }
+  .faq-item_icon.is-minus {
+    display: flex;
+  }
+}

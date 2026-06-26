@@ -4,7 +4,7 @@ export function headerSpacer(): void {
   if (!header) return;
 
   function updateHeaderHeight(header: HTMLElement): void {
-    document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+    document.documentElement.style.setProperty('--header-spacer', header.offsetHeight + 'px');
   }
 
   // Update on load and resize

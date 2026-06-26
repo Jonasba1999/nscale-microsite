@@ -18,10 +18,10 @@ export function accordion(): void {
   }
 
   function closeOtherItems(activeItem: Element, accordion: Element): void {
-    accordion.querySelectorAll('[data-item]').forEach((item) => {
+    accordion.querySelectorAll('[data-accordion-item]').forEach((item) => {
       if (item === activeItem || !item.classList.contains('is-open')) return;
-      const trigger = item.querySelector<HTMLElement>('[data-trigger]');
-      const expand = item.querySelector<HTMLElement>('[data-expand]');
+      const trigger = item.querySelector<HTMLElement>('[data-accordion-trigger]');
+      const expand = item.querySelector<HTMLElement>('[data-accordion-expand]');
       if (trigger && expand) close(item, trigger, expand);
     });
   }
@@ -43,12 +43,12 @@ export function accordion(): void {
 
   accordions.forEach((accordion) => {
     const isSingle = accordion.dataset.accordion === 'single';
-    const items = accordion.querySelectorAll('[data-item]');
+    const items = accordion.querySelectorAll('[data-accordion-item]');
     if (!items.length) return;
 
     items.forEach((item) => {
-      const trigger = item.querySelector<HTMLElement>('[data-trigger]');
-      const expand = item.querySelector<HTMLElement>('[data-expand]');
+      const trigger = item.querySelector<HTMLElement>('[data-accordion-trigger]');
+      const expand = item.querySelector<HTMLElement>('[data-accordion-expand]');
       if (!trigger || !expand) return;
 
       const expandId = expand.id || `accordion-expand-${Math.random().toString(36).slice(2, 7)}`;
@@ -85,8 +85,8 @@ export function accordion(): void {
     if (defaultIndex !== undefined) {
       const defaultItem = items[parseInt(defaultIndex, 10)];
       if (defaultItem) {
-        const trigger = defaultItem.querySelector<HTMLElement>('[data-trigger]');
-        const expand = defaultItem.querySelector<HTMLElement>('[data-expand]');
+        const trigger = defaultItem.querySelector<HTMLElement>('[data-accordion-trigger]');
+        const expand = defaultItem.querySelector<HTMLElement>('[data-accordion-expand]');
         if (trigger && expand) {
           if (isSingle) closeOtherItems(defaultItem, accordion);
           open(defaultItem, trigger, expand);

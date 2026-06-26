@@ -1,10 +1,13 @@
 import gsap from 'gsap';
+import { toggleScroll } from './utils';
 
 export function popup(): void {
   const triggers = document.querySelectorAll<HTMLElement>('[data-popup-trigger]');
   if (!triggers.length) return;
 
   function openPopup(popup: HTMLElement): void {
+    toggleScroll(false);
+
     popup.style.display = 'flex';
     gsap.to(popup, {
       autoAlpha: 1,
@@ -14,6 +17,8 @@ export function popup(): void {
   }
 
   function closePopup(popup: HTMLElement): void {
+    toggleScroll(true);
+
     gsap.to(popup, {
       autoAlpha: 0,
       duration: 0.2,
