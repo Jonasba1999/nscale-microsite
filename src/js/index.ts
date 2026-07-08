@@ -7,6 +7,7 @@ import { popup } from './modules/popup';
 import { anchorScroll } from './modules/anchorScroll';
 import { mobileMenu } from './modules/mobileMenu';
 import { copyUrl } from './modules/copyUrl';
+import { listSectionDisplay } from './modules/listSectionDisplay';
 
 declare global {
   interface Window {
@@ -24,4 +25,5 @@ window.Webflow.push(() => {
   anchorScroll();
   mobileMenu();
   copyUrl();
+  listSectionDisplay();
 });

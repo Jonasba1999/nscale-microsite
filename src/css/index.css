@@ -38,3 +38,9 @@
     opacity: 0;
   }
 }
+
+/* Locales switcher */
+.locales_dropdown-toggle.w-dropdown-toggle.w--open .locales_dropdown-icon,
+.locales-accordion.is-open .locales_dropdown-icon {
+  transform: rotate(-180deg);
+}
