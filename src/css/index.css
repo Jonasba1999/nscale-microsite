@@ -1,5 +1,6 @@
 @import './modules/nav.css';
 @import './modules/accordion.css';
+@import './modules/hubspot.css';
 
 .scroll-disabled {
   overflow: hidden;

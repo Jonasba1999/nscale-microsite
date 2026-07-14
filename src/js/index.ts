@@ -8,6 +8,7 @@ import { anchorScroll } from './modules/anchorScroll';
 import { mobileMenu } from './modules/mobileMenu';
 import { copyUrl } from './modules/copyUrl';
 import { listSectionDisplay } from './modules/listSectionDisplay';
+import { styleHubspotSubmitButtons } from './modules/customHubspotStyles';
 
 declare global {
   interface Window {
@@ -26,4 +27,5 @@ window.Webflow.push(() => {
   mobileMenu();
   copyUrl();
   listSectionDisplay();
+  styleHubspotSubmitButtons();
 });
