@@ -101,6 +101,11 @@
     box-shadow: none !important;
   }
 
+  [data-hsfc-id='Renderer'] .hsfc-DropdownOptions,
+  [data-hsfc-id='Renderer'] .hsfc-DropdownOptions__List__ListItem {
+    background-color: white;
+  }
+
   /* Visually hide the label (kept accessible for screen readers) */
   .hsfc-FieldLabel {
     position: absolute;
